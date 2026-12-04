@@ -44,6 +44,50 @@ data-jobs-market-analysis/
 
 ---
 
+## Quick start
+
+`src/data_generator.py` writes `data/jobs_data.csv`. `src/analysis.py` loads that file, generates it when it is missing, and saves charts under `outputs/charts/`. Run the targets below from the repository root.
+
+### Local
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+make install
+make lint
+make test
+make run
+```
+
+| Target | What it does |
+|--------|----------------|
+| `install` | Installs `requirements.txt` |
+| `lint` | Byte-compiles `src/` |
+| `test` | Smoke-tests `generate_dataset` (row count, columns, salary bounds, dates) |
+| `run` | Regenerates the CSV, then runs the full analysis |
+
+### Docker
+
+The image is Python 3.11 and uses the same Makefile. Matplotlib is set to the Agg backend so charts save without a display.
+
+```bash
+docker build -t data-jobs-market-analysis .
+docker run --rm data-jobs-market-analysis
+docker run --rm data-jobs-market-analysis make lint
+docker run --rm data-jobs-market-analysis make test
+```
+
+`docker run` executes `make run`. Mount the output directories to keep the CSV and charts:
+
+```bash
+docker run --rm \
+  -v "$PWD/data:/app/data" \
+  -v "$PWD/outputs:/app/outputs" \
+  data-jobs-market-analysis
+```
+
+---
+
 ## 🚀 Getting Started
 
 ```bash
